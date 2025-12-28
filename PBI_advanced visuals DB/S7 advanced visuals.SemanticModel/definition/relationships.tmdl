@@ -1,0 +1,9 @@
+relationship AutoDetected_9b9ea28a-5873-4a40-89a9-f6207d9907f2
+	fromColumn: Sales_Transactions.'Customer ID'
+	toColumn: Customer_Info.'Customer ID'
+
+relationship 1ad9a641-88ad-4efb-b436-8b2ff38043b7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Sales_Transactions.Date
+	toColumn: LocalDateTable_4bd6f163-4c8e-4687-b196-bb2c45bfb001.Date
+

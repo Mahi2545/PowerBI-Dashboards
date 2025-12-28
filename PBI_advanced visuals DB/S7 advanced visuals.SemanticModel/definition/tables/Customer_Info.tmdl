@@ -1,0 +1,65 @@
+table Customer_Info
+	lineageTag: 62bac79c-c8c0-4784-aabf-3a176ac1fce6
+
+	column 'Customer ID'
+		dataType: string
+		lineageTag: b59ae147-a50d-47c3-af33-9dacfb72d8ed
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Age
+		dataType: int64
+		formatString: 0
+		lineageTag: 820f5814-5151-446d-b05a-9dfaa09519ec
+		summarizeBy: none
+		sourceColumn: Age
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gender
+		dataType: string
+		lineageTag: 82ab9c14-d316-403a-9a36-ded746e57b4b
+		summarizeBy: none
+		sourceColumn: Gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: bd2f044f-7df2-42fa-93d6-4a27b453dfcc
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: dfbac47b-a305-4ec3-ab28-4e6546f518a1
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Funnel Stage'
+		dataType: string
+		lineageTag: 64456fe9-01e3-4e9e-aa82-1fe95353b2ff
+		summarizeBy: none
+		sourceColumn: Funnel Stage
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Customer_Info = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\FCI\Downloads\QUESTION_AdvVisualizationPOWERBI.xlsx"), null, true),
+				    Customer_Info_Sheet = Source{[Item="Customer_Info",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Customer_Info_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Customer ID", type text}, {"Age", Int64.Type}, {"Gender", type text}, {"Country", type text}, {"State", type text}, {"Funnel Stage", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

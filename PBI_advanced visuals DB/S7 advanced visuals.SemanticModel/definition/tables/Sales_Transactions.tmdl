@@ -1,0 +1,154 @@
+table Sales_Transactions
+	lineageTag: 4e7c59c9-4a23-4691-8ce5-7a735b7963c1
+
+	column 'Customer ID'
+		dataType: string
+		lineageTag: 7d936fb9-8528-4f95-88de-3d54da243fd7
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a47cd7d8-4d41-4240-ba9a-b04391b95e6c
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: 1ad9a641-88ad-4efb-b436-8b2ff38043b7
+			defaultHierarchy: LocalDateTable_4bd6f163-4c8e-4687-b196-bb2c45bfb001.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Product Category'
+		dataType: string
+		lineageTag: c4b153eb-3160-4de6-9003-94dc78047821
+		summarizeBy: none
+		sourceColumn: Product Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Name'
+		dataType: string
+		lineageTag: 0fc696dd-1218-4cda-9ee4-2d9de61b8d19
+		summarizeBy: none
+		sourceColumn: Product Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sales Channel'
+		dataType: string
+		lineageTag: 8fcb249f-6f84-40a4-aa33-84c77a74b67e
+		summarizeBy: none
+		sourceColumn: Sales Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Campaign Source'
+		dataType: string
+		lineageTag: 01c232d6-08c3-4b1b-9af8-40415a84f8b4
+		summarizeBy: none
+		sourceColumn: Campaign Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Units Sold'
+		dataType: int64
+		formatString: 0
+		lineageTag: 1ed2bdef-fb70-4a5e-95d0-eeefdcba5015
+		summarizeBy: sum
+		sourceColumn: Units Sold
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit Price'
+		dataType: double
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 62119c8a-c42e-4871-a268-2ff437729a9b
+		summarizeBy: sum
+		sourceColumn: Unit Price
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Discount (%)'
+		dataType: int64
+		formatString: 0
+		lineageTag: 55352dc3-cac7-4f49-bfd0-c0735a4905f6
+		summarizeBy: sum
+		sourceColumn: Discount (%)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cost Price'
+		dataType: double
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 066b3853-ae56-4e38-b818-8e74facc12a3
+		summarizeBy: sum
+		sourceColumn: Cost Price
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Return Flag'
+		dataType: string
+		lineageTag: df681218-ad88-4264-b527-235d9002432f
+		summarizeBy: none
+		sourceColumn: Return Flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Return Reason'
+		dataType: string
+		lineageTag: a36c7017-24e8-4535-ab79-d72cb710d24b
+		summarizeBy: none
+		sourceColumn: Return Reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sale Price'
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 868a61b3-5350-45b6-aa3b-dbc85a013bf8
+		summarizeBy: sum
+		sourceColumn: Sale Price
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column Profit/Loss
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 450f0561-9720-46d1-b48e-8527eab0f21f
+		summarizeBy: sum
+		sourceColumn: Profit/Loss
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	partition Sales_Transactions = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\FCI\Downloads\QUESTION_AdvVisualizationPOWERBI.xlsx"), null, true),
+				    Sales_Transactions_Sheet = Source{[Item="Sales_Transactions",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sales_Transactions_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Customer ID", type text}, {"Date", type date}, {"Product Category", type text}, {"Product Name", type text}, {"Sales Channel", type text}, {"Campaign Source", type text}, {"Units Sold", Int64.Type}, {"Unit Price", type number}, {"Discount (%)", Int64.Type}, {"Cost Price", type number}, {"Return Flag", type text}, {"Return Reason", type text}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type", "Sale Price", each (([Unit Price]-(([Unit Price]*[#"Discount (%)"])/100))*[Units Sold])),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Profit/Loss", each [Sale Price] - ([Cost Price] * [Units Sold]))
+				in
+				    #"Added Custom1"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
